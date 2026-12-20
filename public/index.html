@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stillroom · Creative agent</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <span class="mark">✳</span>Stillroom<button
+          id="close"
+          aria-label="Close history"
+        >
+          ×
+        </button>
+      </div>
+      <button id="new"><span>＋</span> New chat</button>
+      <h4>Recent chats</h4>
+      <nav></nav>
+      <button id="help">ⓘ　How it works</button>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="Toggle history">☰</button
+        ><span id="title">Creative agent</span
+        ><button id="mode">Connecting…</button>
+      </header>
+      <div id="workspace">
+        <div id="intro">
+          <div class="star">✳</div>
+          <h1>What will you <em>create?</em></h1>
+          <p>Describe an image or video, then refine it together.</p>
+        </div>
+        <section id="thread" aria-live="polite"></section>
+        <div id="dock">
+          <form id="composer">
+            <div id="ref" hidden></div>
+            <textarea
+              aria-label="Creative prompt"
+              maxlength="3000"
+              placeholder="Describe your idea…"
+              rows="2"
+              required
+            ></textarea>
+            <input
+              type="url"
+              pattern="https://.*"
+              id="url"
+              placeholder="Public HTTPS image URL"
+              aria-label="Image reference URL"
+              hidden
+            />
+            <footer>
+              <button
+                type="button"
+                id="attach"
+                title="Add an image link"
+                aria-label="Add an image link"
+              >
+                ＋
+              </button>
+              <select aria-label="Output type">
+                <option value="auto">✧ Auto</option>
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+              </select>
+              <button id="send" aria-label="Send prompt" disabled>↑</button>
+            </footer>
+          </form>
+          <small id="note"></small>
+        </div>
+        <section id="ideas">
+          <h3>Try a starting point</h3>
+          <div id="cards"></div>
+        </section>
+      </div>
+    </main>
+    <dialog>
+      <button id="dismiss" aria-label="Close">×</button>
+      <h2>Using Stillroom</h2>
+      <p id="explain"></p>
+      <p>
+        Try a starting point or write your own prompt. Choose Auto, Image or
+        Video. Use + to add a public image link. Press Enter to send or Shift +
+        Enter for a new line.
+      </p>
+      <p>
+        Use “Edit this” to target an earlier result. Chats stay in this browser.
+        Save important media promptly because links can expire.
+      </p>
+      <p>
+        Live requests send your prompt and references to fal and may cost
+        credits. Closing the tab does not cancel a paid job.
+      </p>
+    </dialog>
+  </body>
+</html>
