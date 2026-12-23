@@ -216,7 +216,7 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
     }
 
     // Strict Host header check only when bound to loopback.
-    if (isLoopbackHost(host)) {
+    if (!env.RENDER && isLoopbackHost(host)) {
       const reqHost = String(req.headers.host || "").split(":")[0];
       if (!["localhost", "127.0.0.1", "::1"].includes(reqHost)) {
         return send(403, { message: "Forbidden host." });
