@@ -516,7 +516,7 @@ const isMain =
 
 if (isMain) {
   const port = Number(process.env.PORT || 3000);
-  const host = process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1");
+  const host = process.env.RENDER ? "0.0.0.0" : (process.env.HOST || "127.0.0.1");
   const server = createAppServer({ env: process.env });
   server.listen(port, host, () => {
     const mode = process.env.FAL_KEY ? "fal · " + (process.env.STILLROOM_ENGINE || "agent") : "Offline samples";
