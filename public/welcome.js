@@ -554,11 +554,9 @@ if (reduced.matches || !("IntersectionObserver" in window)) {
 const signinModal = $("#signin-modal");
 if (signinModal) {
   let authEnabled = true;
-  let firebaseEnabled = false;
   let activeUser = null;
   let pendingStudioUrl = null;
   const authButtons = [...document.querySelectorAll("[data-open-signin]")];
-  const googleBtn = $("#signin-google");
 
   function applyAuthUI() {
     for (const btn of authButtons) {
@@ -577,7 +575,6 @@ if (signinModal) {
     if (activeUser) $("#signin-user-name").textContent = activeUser;
     $("#signin-local-note").hidden = authEnabled;
     $("#signin-submit").disabled = !authEnabled;
-    if (googleBtn) googleBtn.hidden = !firebaseEnabled || Boolean(activeUser);
   }
 
   async function syncAuthStatus() {
@@ -586,7 +583,6 @@ if (signinModal) {
       if (res.ok) {
         const data = await res.json();
         authEnabled = Boolean(data.authEnabled);
-        firebaseEnabled = Boolean(data.firebaseEnabled);
         activeUser = data.authenticated ? data.username : null;
       }
     } catch { /* Keep default form state if check fails. */ }
@@ -621,32 +617,6 @@ if (signinModal) {
     openSignin(studioLink.getAttribute("href"));
   });
 
-  if (googleBtn) {
-    googleBtn.onclick = async () => {
-      const errEl = $("#signin-error");
-      errEl.hidden = true;
-      googleBtn.disabled = true;
-      try {
-        const { getFirebaseClient, exchangeFirebaseSession } = await import("/firebase-client.js");
-        const fb = await getFirebaseClient();
-        if (!fb) throw new Error("Firebase is not configured.");
-        const provider = new fb.authMod.GoogleAuthProvider();
-        const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
-        const session = await exchangeFirebaseSession(cred.user);
-        activeUser = session.name || cred.user.displayName || cred.user.email;
-        applyAuthUI();
-        const target = pendingStudioUrl;
-        pendingStudioUrl = null;
-        signinModal.close();
-        if (target) location.href = target;
-      } catch (err) {
-        errEl.textContent = err.message || "Google sign-in failed.";
-        errEl.hidden = false;
-      } finally {
-        googleBtn.disabled = false;
-      }
-    };
-  }
 
   $("#signin-form").onsubmit = async (e) => {
     if (!authEnabled) { e.preventDefault(); return; }
