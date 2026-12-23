@@ -561,6 +561,8 @@ if (signinModal) {
   let fbModulePromise = null;
   const authButtons = [...document.querySelectorAll("[data-open-signin]")];
   const switchWrap = $("#signin-switch-wrap");
+  const googleWrap = $("#signin-google-wrap");
+  const googleBtn = $("#google-signin-btn");
   const switchBtn = $("#signin-switch");
   const switchPrompt = $("#signin-switch-prompt");
   const kickerEl = $("#signin-kicker");
@@ -582,6 +584,7 @@ if (signinModal) {
       userInput.placeholder = "you@example.com";
       userInput.autocomplete = "email";
       if (switchWrap) switchWrap.hidden = false;
+      if (googleWrap) googleWrap.hidden = false;
       if (isSignupMode) {
         if (kickerEl) kickerEl.textContent = "Create account";
         if (descEl) descEl.textContent = "Create an account to save your chats and images across devices.";
@@ -603,6 +606,7 @@ if (signinModal) {
       userInput.placeholder = "reviewer";
       userInput.autocomplete = "username";
       if (switchWrap) switchWrap.hidden = true;
+      if (googleWrap) googleWrap.hidden = true;
       if (kickerEl) kickerEl.textContent = "Reviewer workspace";
       if (descEl) descEl.textContent = "Sign in with your reviewer credentials to enter the studio.";
       submitBtn.innerHTML = "Enter Stillroom <span>↗</span>";
@@ -700,7 +704,40 @@ if (signinModal) {
     if (code.includes("email-already-in-use")) return "An account with this email already exists. Try signing in.";
     if (code.includes("weak-password")) return "Password must be at least 6 characters.";
     if (code.includes("invalid-email")) return "Enter a valid email address.";
+    if (code.includes("popup-closed-by-user")) return "Sign-in popup was closed. Please try again.";
+    if (code.includes("unauthorized-domain")) return "Add this site's domain under Firebase Authentication → Settings → Authorized domains.";
     return err?.message || "Could not sign in right now.";
+  }
+
+  if (googleBtn) {
+    googleBtn.onclick = async () => {
+      if (!firebaseEnabled) return;
+      const errEl = $("#signin-error");
+      errEl.hidden = true;
+      googleBtn.disabled = true;
+      submitBtn.disabled = true;
+      try {
+        const { getFirebaseClient, exchangeFirebaseSession } = await loadFb();
+        const fb = await getFirebaseClient();
+        if (!fb) throw new Error("Firebase is unavailable right now.");
+        const provider = new fb.authMod.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
+        await exchangeFirebaseSession(cred.user);
+        activeUser = cred.user.displayName || cred.user.email || "Google user";
+        applyAuthUI();
+        const target = pendingStudioUrl;
+        pendingStudioUrl = null;
+        signinModal.close();
+        if (target) location.href = target;
+      } catch (err) {
+        errEl.textContent = err?.code ? friendlyFirebaseError(err) : err.message;
+        errEl.hidden = false;
+      } finally {
+        googleBtn.disabled = false;
+        submitBtn.disabled = !authEnabled;
+      }
+    };
   }
 
   $("#signin-form").onsubmit = async (e) => {
