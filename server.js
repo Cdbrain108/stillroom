@@ -333,7 +333,7 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
       if (!isSameOrigin(req)) {
         return send(403, { message: "Cross-origin logout blocked." });
       }
-      return redirect("/login", {
+      return redirect("/", {
         "Set-Cookie": auth.clearCookieHeader({ secure }),
       });
     }
