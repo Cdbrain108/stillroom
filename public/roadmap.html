@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Roadmap · Stillroom</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/info.css" />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body class="page-body">
+    <nav class="site-nav" aria-label="Primary">
+      <div class="site-nav-inner">
+        <a class="brand" href="/">
+          <img class="logo-svg" src="/mark.svg" width="32" alt="">
+          <span>Stillroom</span>
+        </a>
+        <div class="nav-links">
+          <a href="/">Overview</a>
+          <a href="/models">Models</a>
+          <a href="/how">Architecture</a>
+          <a href="/roadmap" class="active">Roadmap</a>
+          <a href="/studio" class="nav-cta">Open Studio</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div class="page-eyebrow">Product Prioritisation</div>
+        <h1>Version 1 vs <em>Version&nbsp;2</em>.</h1>
+        <p>
+          Scoped deliberately around user impact: ship a complete, trustworthy
+          image creation and editing loop first, then expand in priority order.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <section class="info-card">
+          <div class="badge-row">
+            <span class="badge cyan">Shipped Now</span>
+          </div>
+          <h3>Version 1 · Core Image Studio</h3>
+          <ul class="roadmap-list">
+            <li>
+              <span class="rm-num done">✓</span>
+              <div>
+                <strong>Six curated image models</strong>
+                <span>FLUX Schnell (Auto default), FLUX Dev, Nano Banana 2.1, GPT Image 2, and both edit endpoints.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num done">✓</span>
+              <div>
+                <strong>Iterative “Edit this” workflow</strong>
+                <span>Targets an exact earlier result by thumbnail chip and auto-switches to an edit model.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num done">✓</span>
+              <div>
+                <strong>Direct file upload + HTTPS URLs</strong>
+                <span>PNG/JPEG/WebP upload (≤5 MB) verified by magic bytes via fal storage, or public link input.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num done">✓</span>
+              <div>
+                <strong>Refresh-safe queue &amp; cancel</strong>
+                <span>Shows live queue updates, resumes after page reload, and lets users abort waiting jobs.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num done">✓</span>
+              <div>
+                <strong>Login-gated hosting &amp; local history</strong>
+                <span>HttpOnly HMAC session auth protects server-side <code>FAL_KEY</code>; chats persist in browser storage.</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="info-card">
+          <div class="badge-row">
+            <span class="badge accent">Next Up</span>
+          </div>
+          <h3>Version 2 · Priority Order</h3>
+          <ul class="roadmap-list">
+            <li>
+              <span class="rm-num">01</span>
+              <div>
+                <strong>Video generation</strong>
+                <span>Unlock motion clips from generated stills once video-capable models are enabled on the key.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num">02</span>
+              <div>
+                <strong>Cost previews &amp; spending caps</strong>
+                <span>Show estimated price per model before sending so users decide confidently before spending credits.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num">03</span>
+              <div>
+                <strong>Cloud accounts &amp; durable storage</strong>
+                <span>Keep chats and generated assets accessible across devices even after temporary CDN links expire.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num">04</span>
+              <div>
+                <strong>Reusable style recipes</strong>
+                <span>Save winning prompt + model + aspect-ratio presets to reproduce a brand look in one click.</span>
+              </div>
+            </li>
+            <li>
+              <span class="rm-num">05</span>
+              <div>
+                <strong>Interactive mask / region editing</strong>
+                <span>Let creators paint directly over a region to refine only one part of a frame.</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>Stillroom · Built for GoStudio.ai Product Engineering</span>
+        <span>Clear V1 / V2 scope · Matches README.md</span>
+      </div>
+    </footer>
+  </body>
+</html>

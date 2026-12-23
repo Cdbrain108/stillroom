@@ -8,9 +8,11 @@
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
+    "dry-run": "node dry-run.js",
     "test": "node --test"
   },
   "dependencies": {
-    "@fal-ai/client": "1.11.0-alpha.4"
+    "@fal-ai/client": "1.11.0-alpha.4",
+    "firebase-admin": "^14.7.0"
   }
 }

@@ -2,98 +2,188 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Stillroom · Creative agent</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
+    <title>Stillroom · AI image studio</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="icon" href="/mark.svg" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <aside>
+    <aside aria-label="Chat history">
       <div class="brand">
-        <span class="mark">✳</span>Stillroom<button
-          id="close"
-          aria-label="Close history"
-        >
-          ×
+        <img class="logo-svg" src="/mark.svg" width="32" alt="">
+        <a href="/" class="home-link">Stillroom</a>
+        <button id="close" class="icon-btn" aria-label="Close history">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <button id="new"><span>＋</span> New chat</button>
-      <h4>Recent chats</h4>
+      <button id="new">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+      <input id="search" type="search" aria-label="Search conversations" placeholder="Search chats…" />
+      <div class="side-label">Recent chats</div>
       <nav></nav>
-      <button id="help">ⓘ　How it works</button>
+      <div class="side-footer">
+        <div class="side-meta">
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>6 image models</span>
+        </div>
+        <button id="help">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>How it works</span>
+        </button>
+        <form method="post" action="/logout" id="logout-form" hidden>
+          <button type="submit" id="logout">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            <span>Sign out</span>
+          </button>
+        </form>
+      </div>
     </aside>
+
     <main>
       <header>
-        <button id="menu" aria-label="Toggle history">☰</button
-        ><span id="title">Creative agent</span
-        ><button id="mode">Connecting…</button>
+        <button id="menu" class="icon-btn" aria-label="Toggle chat history">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+        </button>
+        <a href="/" class="home-link">Home</a><span id="title">Image studio</span>
+        <button id="mode" title="View connection, model and editing help">Connecting…</button>
       </header>
+
       <div id="workspace">
         <div id="intro">
-          <div class="star">✳</div>
+          <div class="star-wrap" aria-hidden="true">
+            <img class="logo-svg hero-logo" src="/mark.svg" width="32" alt="">
+          </div>
+          <div class="hero-eyebrow">Stillroom · Image studio</div>
           <h1>What will you <em>create?</em></h1>
-          <p>Describe an image or video, then refine it together.</p>
+          <p class="lead">Describe a scene or bring your own image. Select a result to edit it.</p>
         </div>
+
         <section id="thread" aria-live="polite"></section>
+
         <div id="dock">
           <form id="composer">
             <div id="ref" hidden></div>
+            <label id="review-choice" hidden><input type="checkbox" id="review"> Review the plan before generating</label>
             <textarea
               aria-label="Creative prompt"
               maxlength="3000"
-              placeholder="Describe your idea…"
+              placeholder="Describe the image you want to create…"
               rows="2"
               required
             ></textarea>
-            <input
-              type="url"
-              pattern="https://.*"
-              id="url"
-              placeholder="Public HTTPS image URL"
-              aria-label="Image reference URL"
-              hidden
-            />
+            <div id="url-wrap" hidden>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <input
+                type="url"
+                pattern="https://.*"
+                id="url"
+                placeholder="Paste a public HTTPS image URL to edit"
+                aria-label="Image reference URL"
+              />
+              <button type="button" id="url-clear" class="url-clear-btn" aria-label="Remove image link">×</button>
+            </div>
             <footer>
-              <button
-                type="button"
-                id="attach"
-                title="Add an image link"
-                aria-label="Add an image link"
-              >
-                ＋
+              <input
+                type="file"
+                id="file-input"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+              />
+              <div class="attach-menu-wrap">
+                <button
+                  type="button"
+                  id="attach-toggle"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="attach-menu"
+                  title="Attach an image to edit"
+                  aria-label="Attach an image to edit"
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div id="attach-menu" role="menu" aria-label="Image attachment options" hidden>
+                  <button type="button" id="upload" role="menuitem">
+                    <span class="menu-ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </span>
+                    <span class="menu-copy">
+                      <strong>Upload image</strong>
+                      <small>PNG, JPEG, or WebP · up to 5 MB</small>
+                    </span>
+                  </button>
+                  <button type="button" id="attach" role="menuitem">
+                    <span class="menu-ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </span>
+                    <span class="menu-copy">
+                      <strong>Paste image link</strong>
+                      <small>Public HTTPS image URL</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <div class="pill-wrap">
+                <select id="model" aria-label="Model">
+                  <option value="auto">✧ Auto</option>
+                </select>
+              </div>
+              <div class="pill-wrap">
+                <select id="size" aria-label="Aspect ratio">
+                  <option value="auto">Auto size</option>
+                  <option value="square">Square 1:1</option>
+                  <option value="landscape">Landscape 4:3</option>
+                  <option value="portrait">Portrait 3:4</option>
+                </select>
+              </div>
+              <button id="send" aria-label="Send prompt" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
               </button>
-              <select aria-label="Output type">
-                <option value="auto">✧ Auto</option>
-                <option value="image">Image</option>
-                <option value="video">Video</option>
-              </select>
-              <button id="send" aria-label="Send prompt" disabled>↑</button>
             </footer>
           </form>
           <small id="note"></small>
         </div>
+
         <section id="ideas">
-          <h3>Try a starting point</h3>
+          <div class="ideas-head">
+            <h3>Try a starting point</h3>
+            <span>Click any card to fill the prompt</span>
+          </div>
           <div id="cards"></div>
         </section>
       </div>
     </main>
-    <dialog>
-      <button id="dismiss" aria-label="Close">×</button>
-      <h2>Using Stillroom</h2>
+
+    <dialog id="studio-help">
+      <div class="dialog-head">
+        <h2>Using Stillroom</h2>
+        <button id="dismiss" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
       <p id="explain"></p>
       <p>
-        Try a starting point or write your own prompt. Choose Auto, Image or
-        Video. Use + to add a public image link. Press Enter to send or Shift +
-        Enter for a new line.
+        Pick a starting point or write your own prompt. With <strong>Auto</strong>, new prompts use <code>fal-ai/flux/schnell</code> (fast &amp; low
+        cost) and edits use <code>google/nano-banana-2.1/edit</code>.
       </p>
       <p>
-        Use “Edit this” to target an earlier result. Chats stay in this browser.
-        Save important media promptly because links can expire.
+        Click <strong>＋</strong> to upload a local PNG, JPEG, or WebP file
+        (up to 5 MB) or paste a public HTTPS image link. After an image renders,
+        click <strong>Edit this</strong> to iterate on it with an edit model.
+        Press Enter to send or Shift + Enter for a new line.
       </p>
       <p>
-        Live requests send your prompt and references to fal and may cost
-        credits. Closing the tab does not cancel a paid job.
+        Version 1 focuses on image generation and editing across the six enabled
+        models. Video generation, cost previews, and cloud storage
+        are on the Version 2 roadmap.
+      </p>
+      <p class="dialog-foot">
+        Live requests run server-side with your configured <code>FAL_KEY</code>
+        and consume fal credits. <a href="https://fal.ai/pricing" target="_blank" rel="noopener noreferrer">Check fal pricing</a>. Chats stay in your browser; save important
+        images promptly because temporary CDN links can expire.
       </p>
     </dialog>
   </body>

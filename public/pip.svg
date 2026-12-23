@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="#fff6df" stroke="#142e2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<style>
+.swing{transform-origin:106px 14px;animation:swing 2.9s ease-in-out infinite alternate}
+.feet{transform-origin:115px 142px;animation:kick 1.45s ease-in-out infinite alternate}
+.head{transform-origin:117px 110px;animation:look 5.8s ease-in-out infinite}
+.eyes{transform-origin:117px 84px;animation:blink 4.4s infinite}
+.arm{transform-origin:136px 123px;animation:check 5.8s ease-in-out infinite}
+.tick{transform-origin:174px 107px;animation:tick 6s steps(12) infinite}
+@keyframes swing{from{transform:rotate(13deg)}to{transform:rotate(-12deg)}}
+@keyframes kick{to{transform:rotate(19deg)}}
+@keyframes look{0%,38%,84%,100%{transform:rotate(-6deg)}50%,74%{transform:rotate(17deg) translate(5px,1px)}}
+@keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+@keyframes check{0%,30%,90%,100%{transform:rotate(58deg)}46%,76%{transform:rotate(-12deg)}}
+@keyframes tick{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="swing">
+ <path d="M90 128 Q13 47 101 11 L110 22 Q47 53 107 111" fill="#ff693e"/>
+ <g class="feet">
+  <path d="M98 143 Q95 169 72 170 M127 147 Q132 173 148 182" stroke-width="13" fill="none"/>
+  <path d="M83 162 Q81 178 67 181 Q55 181 53 160 Q54 150 63 154 L70 163Z M141 176 L154 170 Q170 169 161 184 Q155 196 140 192Z" fill="#ff693e"/>
+  <path d="M59 176 Q67 182 80 170 M145 187 L162 178" stroke="#fff6df" stroke-width="3"/>
+ </g>
+ <path d="M95 102 Q119 93 138 110 L147 141 Q120 165 85 147Z" fill="#ff693e"/>
+ <path d="M103 130 L127 130 Q130 146 114 145 Q101 145 103 130Z" stroke-width="3"/>
+ <path d="M136 113 Q154 137 163 114 L175 119 Q158 157 133 133" fill="#ff693e" opacity="0" stroke="none"/>
+ <g class="head">
+  <path d="M86 75 Q69 62 75 52 Q74 38 87 39 Q87 24 102 33 Q109 19 122 31 Q138 19 143 38 Q164 33 160 51 Q175 64 152 82Z" fill="#143435"/>
+  <path d="M88 73 Q94 48 114 50 Q145 47 151 73 Q163 92 143 107 Q116 124 95 101 Q76 105 77 87 Q77 80 86 82Z"/>
+  <path d="M82 72 Q87 39 119 42 Q139 42 147 56 Q138 72 120 60 Q107 78 101 64 Q97 77 82 72Z" fill="#143435"/>
+  <path d="M78 57 Q81 25 114 26 Q143 21 155 51 Q112 43 78 57Z" fill="#ff633c"/>
+  <path d="M78 51 Q123 39 156 47 L157 56 Q123 50 78 62Z" fill="#ff8952"/>
+  <circle cx="108" cy="23" r="8" fill="#ffd555"/>
+  <g class="eyes" fill="#132e2f" stroke="none"><ellipse cx="113" cy="84" rx="3.5" ry="6"/><ellipse cx="140" cy="81" rx="3.5" ry="6"/></g>
+  <path d="M119 97 Q126 103 132 95" fill="none" stroke-width="3"/>
+  <path d="M102 94l5-1 M144 90l4-1" stroke="#ff9878"/>
+ </g>
+ <g class="arm">
+  <path d="M133 113 Q153 129 168 101 L180 111 Q160 152 132 133" fill="#ff693e"/>
+  <path d="M168 103 Q160 92 168 87 Q172 86 176 91 Q185 79 192 89 Q199 99 183 110Z"/>
+  <circle cx="174" cy="107" r="14" fill="#ffdc61"/>
+  <circle cx="174" cy="107" r="10" stroke="none"/>
+  <path class="tick" d="M174 100v7l5 2" fill="none" stroke-width="2.5"/>
+ </g>
+</g>
+<path d="M93 21 Q87 2 98 5 Q105 0 110 5 Q121 2 119 18 Q115 29 108 21 Q103 29 99 23Z"/>
+<path d="M99 22l-1-9 M109 21l-1-9" stroke-width="2.5"/>
+</svg>

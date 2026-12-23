@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Models · Stillroom</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/info.css" />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body class="page-body">
+    <nav class="site-nav" aria-label="Primary">
+      <div class="site-nav-inner">
+        <a class="brand" href="/">
+          <img class="logo-svg" src="/mark.svg" width="32" alt="">
+          <span>Stillroom</span>
+        </a>
+        <div class="nav-links">
+          <a href="/">Overview</a>
+          <a href="/models" class="active">Models</a>
+          <a href="/how">Architecture</a>
+          <a href="/roadmap">Roadmap</a>
+          <a href="/studio" class="nav-cta">Open Studio</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div class="page-eyebrow">Strict Server Allowlist</div>
+        <h1>Six curated <em>image models</em>.</h1>
+        <p>
+          Stillroom Version 1 is scoped strictly to the six approved fal endpoints.
+          Any disallowed model ID — including video endpoints — is blocked on the
+          server with HTTP <code>400</code>.
+        </p>
+      </div>
+
+      <div class="section-label">Create · Text to Image (4 Models)</div>
+      <div class="grid-2">
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge accent">Auto Default</span>
+            <span class="badge cyan">Fast drafts</span>
+          </div>
+          <h3>FLUX Schnell</h3>
+          <code>fal-ai/flux/schnell</code>
+          <p>
+            Fastest, lowest-cost starting point for rough concepts, compositions,
+            and quick first drafts in 1–4 inference steps.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge">High Detail</span>
+            <span class="badge cyan">Fine detail</span>
+          </div>
+          <h3>FLUX Dev</h3>
+          <code>fal-ai/flux/dev</code>
+          <p>
+            Richer texture, lighting nuance, and photorealistic fidelity when a
+            concept is ready for a refined render.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge">Google</span>
+            <span class="badge">Resolution: 1K</span>
+          </div>
+          <h3>Nano Banana 2.1</h3>
+          <code>google/nano-banana-2.1</code>
+          <p>
+            Strong spatial layout, natural composition, and flexible aspect ratios
+            (<code>auto</code>, <code>1:1</code>, <code>4:3</code>, <code>3:4</code>).
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge">OpenAI</span>
+            <span class="badge">Quality: Medium</span>
+          </div>
+          <h3>GPT Image 2</h3>
+          <code>openai/gpt-image-2</code>
+          <p>
+            Excels at literal prompt adherence, product packaging mockups, and
+            crisp embedded typography.
+          </p>
+        </article>
+      </div>
+
+      <div class="section-label">Edit · Image to Image (2 Models)</div>
+      <div class="grid-2">
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge accent">Edit Default</span>
+            <span class="badge">Google</span>
+          </div>
+          <h3>Nano Banana 2.1 Edit</h3>
+          <code>google/nano-banana-2.1/edit</code>
+          <p>
+            Automatically selected when you click <strong>Edit this</strong>,
+            upload a photo, or attach an HTTPS link. Built for consistent
+            multi-turn edits without rewriting your original brief.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="badge-row">
+            <span class="badge">OpenAI</span>
+            <span class="badge">Targeted Edit</span>
+          </div>
+          <h3>GPT Image 2 Edit</h3>
+          <code>openai/gpt-image-2/edit</code>
+          <p>
+            High-precision image editing with strong instruction following and
+            typography preservation when replacing backgrounds or details.
+          </p>
+        </article>
+      </div>
+      <p>Live requests use credits. Check <a href="https://fal.ai/pricing" target="_blank" rel="noopener noreferrer">fal pricing</a> for the selected model before generating. Local previews are free.</p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>Stillroom · Built for GoStudio.ai Product Engineering</span>
+        <span>Image-only V1 · Zero keys exposed to browser</span>
+      </div>
+    </footer>
+  </body>
+</html>

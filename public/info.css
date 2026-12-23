@@ -1,0 +1,109 @@
+/* Warm Ivory, Deep Teal & Vermilion Orange override for /models, /how, /roadmap */
+:root {
+  --bg: #faf6ed;
+  --bg-elev: #f1eee4;
+  --surface: #fffdf8;
+  --surface-2: #f4f0e6;
+  --glass: rgba(7, 31, 32, 0.94);
+  --ink: #071f20;
+  --ink-soft: #405753;
+  --muted: #62736d;
+  --line: #e2ded2;
+  --line-strong: #d3cdc0;
+  --accent: #d94e26;
+  --accent-hover: #b73b17;
+  --accent-soft: #fff0e6;
+  --accent-line: #f2c7b1;
+  --live: #0f766e;
+  --live-bg: #e7f5f2;
+  --live-line: #a7d7ce;
+}
+
+body.page-body {
+  background:
+    radial-gradient(880px 420px at 14% 0%, rgba(255, 100, 62, 0.08), transparent 62%),
+    radial-gradient(640px 360px at 90% 18%, rgba(7, 31, 32, 0.06), transparent 64%),
+    var(--bg);
+}
+
+.site-nav {
+  background: #071f20;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.site-nav .brand {
+  color: #faf6ed;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.nav-links a {
+  color: #d6e6e1;
+}
+.nav-links a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.nav-links a.active {
+  background: rgba(255, 100, 62, 0.2);
+  color: #ff9c78;
+}
+.nav-cta {
+  background: #ff643e !important;
+  color: #102120 !important;
+  box-shadow: 0 4px 14px rgba(255, 100, 62, 0.3);
+}
+.nav-cta:hover {
+  background: #ff8a68 !important;
+  color: #0b1c1b !important;
+}
+
+.page-header h1 {
+  font: normal clamp(38px, 4.6vw, 60px) / 1.04 Georgia, "Iowan Old Style", serif;
+  letter-spacing: -0.04em;
+}
+.page-header h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.info-card h3 {
+  font: 700 18px / 1.25 Georgia, "Iowan Old Style", serif;
+}
+.info-card:hover {
+  border-color: var(--accent-line);
+}
+.badge.cyan {
+  background: var(--live-bg);
+  border-color: var(--live-line);
+  color: #0b5d56;
+}
+.rm-num.done {
+  background: var(--live-bg);
+  border-color: var(--live-line);
+  color: #0b5d56;
+}
+.site-footer {
+  background: #071f20;
+  color: #c7dad4;
+  border-top: 0;
+}
+
+/* Bare badges in column cards must not stretch full-width */
+.info-card > .badge { align-self: flex-start; }
+
+/* Small accent-coloured text: darken to --accent-hover for WCAG AA contrast on soft backgrounds */
+.page-eyebrow,
+.badge.accent,
+.info-card code,
+.page-header code,
+.rm-num,
+.pipe-num { color: #b73b17; }
+
+@media(max-width:860px) {
+ .site-nav-inner {flex-wrap:wrap;gap:6px;padding:10px 0 8px;height:auto}
+ .site-nav {height:auto}
+ .site-nav .brand {min-height:38px;display:inline-flex;align-items:center}
+ .site-nav .nav-links {display:flex;width:100%;justify-content:space-between;gap:4px;align-items:center}
+ .site-nav .nav-links a:not(.nav-cta) {display:inline-flex;align-items:center;font-size:clamp(12px,3.6vw,14px);padding-inline:clamp(6px,2vw,12px);min-height:40px}
+ .site-nav .nav-links .nav-cta {position:absolute;top:10px;right:4%;padding:8px 14px;min-height:38px;display:inline-flex;align-items:center}
+ .page-body code {overflow-wrap:anywhere}
+ .page-body .site-footer-inner {flex-wrap:wrap;gap:10px}
+}

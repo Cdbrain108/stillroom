@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillroom · AI image studio</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="welcome.css">
+<script defer src="welcome.js"></script>
+</head><body>
+<dialog id="intro" aria-label="Welcome to Stillroom">
+ <div class="identity">
+  <div class="signature"><img src="mark.svg" alt="">Stillroom</div>
+  <i>Imagine it. Reimagine it.</i>
+ </div>
+ <button>Skip intro ↗</button>
+</dialog>
+
+<header>
+ <a class="brand" href="#top"><img src="mark.svg" alt="">Stillroom</a>
+ <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+ <nav id="links">
+  <a href="#guide">How it works</a>
+  <a href="#models">Models</a>
+  <a href="#gallery">Gallery</a>
+  <button type="button" class="nav-signin" data-open-signin>Sign in</button>
+ </nav>
+ <a class="cta" href="/studio">Open studio <span>↗</span></a>
+</header>
+
+<main id="top">
+ <nav class="slide-dots" aria-label="Page sections">
+  <a href="#hero" aria-label="Intro" class="active"><span>Intro</span></a>
+  <a href="#guide" aria-label="How it works"><span>How it works</span></a>
+  <a href="#models" aria-label="Models"><span>Models</span></a>
+  <a href="#gallery" aria-label="Sample gallery"><span>Gallery</span></a>
+ </nav>
+ <!-- Slide 1: Hero Slideshow -->
+ <section id="hero" class="slide">
+  <div class="hero-backdrop" aria-hidden="true">
+   <div class="hero-slide is-active" data-slide="0"></div>
+   <div class="hero-slide" data-slide="1"></div>
+   <div class="hero-slide" data-slide="2"></div>
+   <div class="hero-slide" data-slide="3"></div>
+   <div class="hero-slide" data-slide="4"></div>
+   <div class="hero-slide" data-slide="5"></div>
+   <div class="hero-slide" data-slide="6"></div>
+   <div class="hero-slide" data-slide="7"></div>
+   <div class="hero-scrim"></div>
+  </div>
+  <div class="copy">
+   <small>AI image studio</small>
+   <h1>Imagine it.<br><i>Reimagine it.</i></h1>
+   <p id="scene-copy">Create an image from a prompt.<br>Upload a photo to edit it in chat.</p>
+   <a class="cta" href="/studio">Start creating <span>↗</span></a>
+   <button id="seeEdit">See a photo edit →</button>
+  </div>
+  <button id="mistDemo" hidden>
+   <img src="plain.png" alt="Traveler against a plain wall">
+   <span><b>Photo edit example ↗</b>Move me to a misty cliff.</span>
+  </button>
+  <div class="rail">
+   <div class="hero-bars" role="group" aria-label="Hero showcase">
+    <button type="button" class="is-active" aria-label="Show Solstice"></button>
+    <button type="button" aria-label="Show Coastal drive"></button>
+    <button type="button" aria-label="Show High noon"></button>
+    <button type="button" aria-label="Show Alpine mist"></button>
+    <button type="button" aria-label="Show Sky tide"></button>
+    <button type="button" aria-label="Show Amber"></button>
+    <button type="button" aria-label="Show Liquid chrome"></button>
+    <button type="button" aria-label="Show Glacier falls"></button>
+   </div>
+   <button id="pauseHero" aria-label="Pause slideshow">Ⅱ</button>
+   <button id="solstice">Solstice &nbsp; / &nbsp; View prompt ＋</button>
+  </div>
+ </section>
+
+ <!-- Slide 2: Interactive Mug Walkthrough -->
+ <section id="guide" class="slide" aria-label="How it works">
+  <div class="tutorial-inner">
+   <div class="instructions" data-reveal>
+    <small>01 &nbsp; / &nbsp; How it works</small>
+    <h2>Create an image.<br><i>Edit the details.</i></h2>
+    <div id="steps">
+     <button aria-pressed="true">01 &nbsp; Create</button>
+     <button aria-pressed="false">02 &nbsp; Edit</button>
+     <button aria-pressed="false">03 &nbsp; Save</button>
+    </div>
+    <p id="explain" aria-live="polite">Open Studio and type what you want to create. Leave the model on Auto and press Enter to generate your first image.</p>
+    <a class="cta" id="next" href="#guide">See the edit <span>→</span></a>
+    <a class="tryStudio" href="/studio">Open studio ↗</a>
+   </div>
+   <div class="example" data-reveal>
+    <div class="compare tile" role="group" aria-label="Ivory mug on coral and sage backgrounds">
+     <div class="after tile sage"></div>
+     <div class="divider"></div>
+     <input type="range" min="0" max="100" value="100" aria-label="Show original coral background percentage">
+    </div>
+    <div class="bubble">
+     <small>Example prompt</small>
+     <div id="sample"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- Slide 3: Curated 6 Models -->
+ <section id="models" class="slide chapter">
+  <div class="chapter-inner">
+   <small>02 &nbsp; / &nbsp; Models</small>
+   <h2>Find your <i>model.</i></h2>
+   <p>Start with a prompt or bring a photo. Auto picks a model for you. Select a name to explore your options.</p>
+   <div class="lists">
+    <article><h3>Create from text <sup>04</sup></h3></article>
+    <article><h3>Edit an image <sup>02</sup></h3></article>
+   </div>
+  </div>
+ </section>
+
+ <!-- Slide 4: Full-screen Sample Gallery -->
+ <section id="gallery" class="slide chapter">
+  <div class="chapter-inner">
+   <small data-reveal>03 &nbsp; / &nbsp; Sample gallery</small>
+   <h2 data-reveal>Borrow a prompt.<br class="compact-break"> <i>Make it yours.</i></h2>
+   <p data-reveal>Pick a photograph to see its prompt. Change the details in Studio before you send it.</p>
+   <div class="grid"></div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <a class="brand" href="#top"><img src="mark.svg" alt="">Stillroom</a>
+ <nav>
+  <button id="replay">Replay intro</button>
+  <button type="button" data-open-signin>Sign in</button>
+  <a href="/how">Architecture</a>
+  <a href="/roadmap">Roadmap</a>
+  <a href="#top">Back to top ↑</a>
+ </nav>
+</footer>
+
+<dialog id="signin-modal" aria-labelledby="signin-title">
+ <button class="close" type="button" aria-label="Close sign in">×</button>
+ <div id="signin-signed-in" hidden>
+  <small>Signed in</small>
+  <h3>Welcome, <i id="signin-user-name"></i></h3>
+  <p>Your reviewer session is active. Head straight into the studio or sign out below.</p>
+  <a class="cta" href="/studio">Open studio <span>↗</span></a>
+  <form method="post" action="/logout" id="signout-form">
+   <button class="signout-btn" type="submit">Sign out</button>
+  </form>
+ </div>
+ <form method="post" action="/login" id="signin-form">
+  <small>Reviewer workspace</small>
+  <h3 id="signin-title">Welcome <i>in.</i></h3>
+  <p>Sign in with your reviewer credentials to enter the studio.</p>
+  <p class="local-note" id="signin-local-note" hidden>
+   Local preview mode — sign-in activates when <code>APP_USERNAME</code> and <code>APP_PASSWORD</code> are set in <code>.env</code>. <a href="/studio">Open studio directly →</a>
+  </p>
+  <p class="error" id="signin-error" hidden></p>
+  <button class="signout-btn" id="signin-google" type="button" hidden>Continue with Google</button>
+  <label for="modal-user">Username</label>
+  <input id="modal-user" name="username" autocomplete="username" placeholder="reviewer" required>
+  <label for="modal-pass">Password</label>
+  <input id="modal-pass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+  <button class="cta" id="signin-submit" type="submit">Enter Stillroom <span>↗</span></button>
+ </form>
+</dialog>
+
+<dialog id="detail">
+ <button class="close" aria-label="Close">×</button>
+ <div class="tile"></div>
+ <div class="description">
+  <small>Sample prompt</small>
+  <h3></h3>
+  <p></p>
+  <a class="cta" href="/studio">Use prompt <span>↗</span></a>
+  <button id="copy">Copy prompt</button>
+ </div>
+</dialog>
+</body></html>

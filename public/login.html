@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Stillroom</title>
+<link rel="stylesheet" href="welcome.css"><link rel="icon" href="mark.svg">
+</head><body class="login">
+<main>
+  <div>
+    <a class="brand" href="/"><img src="mark.svg" alt="">Stillroom</a>
+  </div>
+  <div class="login-wrap">
+    <a class="login-back" href="/">← Back to overview</a>
+    <form class="login-card" method="post" action="/login">
+      <small>AI image studio</small>
+      <h1>Welcome <i>in.</i></h1>
+      <p>Sign in with your reviewer credentials to create and edit images.</p>
+      <!--AUTH_ERROR-->
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" placeholder="reviewer" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      <button class="cta" <!--AUTH_DISABLED-->>Enter Stillroom <span>↗</span></button>
+    </form>
+  </div>
+  <nav><a href="/">Overview</a><a href="/models">Models</a><a href="/how">Architecture</a><a href="/roadmap">Roadmap</a></nav>
+</main></body></html>

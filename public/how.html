@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Architecture · Stillroom</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/info.css" />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body class="page-body">
+    <nav class="site-nav" aria-label="Primary">
+      <div class="site-nav-inner">
+        <a class="brand" href="/">
+          <img class="logo-svg" src="/mark.svg" width="32" alt="">
+          <span>Stillroom</span>
+        </a>
+        <div class="nav-links">
+          <a href="/">Overview</a>
+          <a href="/models">Models</a>
+          <a href="/how" class="active">Architecture</a>
+          <a href="/roadmap">Roadmap</a>
+          <a href="/studio" class="nav-cta">Open Studio</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div class="page-eyebrow">System Design &amp; Security</div>
+        <h1>How Stillroom <em>works</em>.</h1>
+        <p>
+          Plain Node.js, zero heavy frameworks, strict server-side key isolation,
+          and refresh-safe job recovery powered by <code>@fal-ai/client</code>.
+        </p>
+      </div>
+
+      <div class="section-label">End-to-End Request Pipeline</div>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="pipe-num">01 / INPUT</div>
+          <h3>Prompt or Image</h3>
+          <p>Type a brief, click a starter card, upload PNG/JPEG/WebP (≤5 MB), paste an HTTPS link, or click <strong>Edit this</strong>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">02 / GUARD</div>
+          <h3>Auth &amp; Allowlist</h3>
+          <p>Server verifies the <code>HttpOnly</code> HMAC session cookie, same-origin header, image magic bytes, and the 6-model allowlist.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">03 / QUEUE</div>
+          <h3>fal Queue API</h3>
+          <p>Calls <code>queue.submit</code> once and returns <code>request_id</code>. Browser saves it before polling <code>status</code> and <code>result</code>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">04 / ITERATE</div>
+          <h3>Edit &amp; Persist</h3>
+          <p>Rendered images include <strong>Edit this</strong> (switches automatically to an edit model) and persist locally across refreshes.</p>
+        </div>
+      </div>
+
+      <div class="section-label">Key Engineering Decisions</div>
+      <div class="grid-3">
+        <article class="info-card">
+          <span class="badge cyan">Zero Double-Billing</span>
+          <h3>Refresh-Safe Polling</h3>
+          <p>
+            Instead of blocking on a single HTTP request, Stillroom persists
+            <code>{ model, request_id }</code> to <code>localStorage</code> and
+            resumes polling after a tab refresh — plus supports explicit cancel.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <span class="badge accent">Security First</span>
+          <h3>Server-Side FAL_KEY</h3>
+          <p>
+            The API key lives exclusively in server memory. Public boots with a
+            live key fail closed unless both <code>APP_USERNAME</code> and
+            <code>APP_PASSWORD</code> are set.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <span class="badge">11 / 11 Passing</span>
+          <h3>Offline Contract Tests</h3>
+          <p>
+            <code>node --test</code> mocks <code>globalThis.fetch</code> to verify
+            all 6 model schemas, magic-byte upload checks, cookie tampering, rate
+            limiting, and the full queue lifecycle without spending credits.
+          </p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>Stillroom · Built for GoStudio.ai Product Engineering</span>
+        <span>Plain Node.js + @fal-ai/client · Strict CSP</span>
+      </div>
+    </footer>
+  </body>
+</html>
