@@ -1,32 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ========================================================================
-    // SAMVAAD AI (Preserved - Do Not Modify)
-    // ========================================================================
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-
-    // ========================================================================
-    // STOCK RESEARCH - User Isolation and Private Research Data
-    // ========================================================================
-    match /stockResearchUsers/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-
-      match /conversations/{conversationId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-
-      match /reports/{reportId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-      }
-    }
-
-    // ========================================================================
-    // STILLROOM - Per-user Image Studio Chat History
+    // Stillroom: per-user image studio chat history
     // Schema: stillroomUsers/{userId}/chats/{chatId}
-    // ========================================================================
     match /stillroomUsers/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }

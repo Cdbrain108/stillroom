@@ -44,7 +44,7 @@ const PROTECTED_FILES = Object.freeze({
 const SECURITY_HEADERS = Object.freeze({
   "Cache-Control": "no-store",
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' https: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.firebasestorage.app https://*.fal.media; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; img-src 'self' https: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff",
   // Native form POSTs need a same-site Origin. Never send referrers to other origins.
   "Referrer-Policy": "same-origin",
@@ -339,8 +339,9 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
       if (!isSameOrigin(req)) {
         return send(403, { message: "Cross-origin logout blocked." });
       }
+      const clearFirebase = `__session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? "; Secure" : ""}`;
       return redirect("/", {
-        "Set-Cookie": auth.clearCookieHeader({ secure }),
+        "Set-Cookie": [auth.clearCookieHeader({ secure }), clearFirebase],
       });
     }
 

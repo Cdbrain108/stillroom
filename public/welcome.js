@@ -550,13 +550,73 @@ if (reduced.matches || !("IntersectionObserver" in window)) {
   galleryCards.forEach(el => gObs.observe(el));
 }
 
-// Dedicated Sign-in / Account Pop-up Modal (shows username in header once signed in).
+// Dedicated Sign-in / Account Pop-up Modal (shows email/username in header once signed in).
 const signinModal = $("#signin-modal");
 if (signinModal) {
   let authEnabled = true;
+  let firebaseEnabled = false;
+  let isSignupMode = false;
   let activeUser = null;
   let pendingStudioUrl = null;
+  let fbModulePromise = null;
   const authButtons = [...document.querySelectorAll("[data-open-signin]")];
+  const switchWrap = $("#signin-switch-wrap");
+  const switchBtn = $("#signin-switch");
+  const switchPrompt = $("#signin-switch-prompt");
+  const kickerEl = $("#signin-kicker");
+  const descEl = $("#signin-desc");
+  const userLabel = $("#modal-user-label");
+  const userInput = $("#modal-user");
+  const passInput = $("#modal-pass");
+  const submitBtn = $("#signin-submit");
+
+  function loadFb() {
+    if (!fbModulePromise) fbModulePromise = import("/firebase-client.js");
+    return fbModulePromise;
+  }
+
+  function applyAuthModeUI() {
+    if (firebaseEnabled) {
+      userLabel.textContent = "Email";
+      userInput.type = "email";
+      userInput.placeholder = "you@example.com";
+      userInput.autocomplete = "email";
+      if (switchWrap) switchWrap.hidden = false;
+      if (isSignupMode) {
+        if (kickerEl) kickerEl.textContent = "Create account";
+        if (descEl) descEl.textContent = "Create an account to save your chats and images across devices.";
+        passInput.autocomplete = "new-password";
+        submitBtn.innerHTML = "Create account <span>↗</span>";
+        if (switchPrompt) switchPrompt.textContent = "Already have an account?";
+        if (switchBtn) switchBtn.textContent = "Sign in";
+      } else {
+        if (kickerEl) kickerEl.textContent = "Stillroom account";
+        if (descEl) descEl.textContent = "Sign in with your email and password to enter the studio.";
+        passInput.autocomplete = "current-password";
+        submitBtn.innerHTML = "Enter Stillroom <span>↗</span>";
+        if (switchPrompt) switchPrompt.textContent = "New to Stillroom?";
+        if (switchBtn) switchBtn.textContent = "Create account";
+      }
+    } else {
+      userLabel.textContent = "Username";
+      userInput.type = "text";
+      userInput.placeholder = "reviewer";
+      userInput.autocomplete = "username";
+      if (switchWrap) switchWrap.hidden = true;
+      if (kickerEl) kickerEl.textContent = "Reviewer workspace";
+      if (descEl) descEl.textContent = "Sign in with your reviewer credentials to enter the studio.";
+      submitBtn.innerHTML = "Enter Stillroom <span>↗</span>";
+    }
+  }
+
+  if (switchBtn) {
+    switchBtn.onclick = () => {
+      isSignupMode = !isSignupMode;
+      $("#signin-error").hidden = true;
+      applyAuthModeUI();
+      userInput.focus();
+    };
+  }
 
   function applyAuthUI() {
     for (const btn of authButtons) {
@@ -574,7 +634,8 @@ if (signinModal) {
     $("#signin-signed-in").hidden = !activeUser;
     if (activeUser) $("#signin-user-name").textContent = activeUser;
     $("#signin-local-note").hidden = authEnabled;
-    $("#signin-submit").disabled = !authEnabled;
+    submitBtn.disabled = !authEnabled;
+    applyAuthModeUI();
   }
 
   async function syncAuthStatus() {
@@ -583,12 +644,26 @@ if (signinModal) {
       if (res.ok) {
         const data = await res.json();
         authEnabled = Boolean(data.authEnabled);
+        firebaseEnabled = Boolean(data.firebaseEnabled);
         activeUser = data.authenticated ? data.username : null;
       }
     } catch { /* Keep default form state if check fails. */ }
     applyAuthUI();
   }
   syncAuthStatus();
+
+  const signoutForm = $("#signout-form");
+  if (signoutForm) {
+    signoutForm.addEventListener("submit", async () => {
+      if (firebaseEnabled) {
+        try {
+          const { getFirebaseClient } = await loadFb();
+          const fb = await getFirebaseClient();
+          if (fb?.auth) await fb.authMod.signOut(fb.auth);
+        } catch {}
+      }
+    });
+  }
 
   signinModal.querySelector(".close").onclick = () => { pendingStudioUrl = null; signinModal.close(); };
   signinModal.addEventListener("click", (e) => {
@@ -606,7 +681,7 @@ if (signinModal) {
     }
     $("#signin-error").hidden = true;
     signinModal.showModal();
-    if (authEnabled && !activeUser) $("#modal-user").focus();
+    if (authEnabled && !activeUser) userInput.focus();
   }
   authButtons.forEach(btn => { btn.onclick = () => openSignin(null); });
   document.addEventListener("click", (e) => {
@@ -617,34 +692,55 @@ if (signinModal) {
     openSignin(studioLink.getAttribute("href"));
   });
 
+  function friendlyFirebaseError(err) {
+    const code = err?.code || "";
+    if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+      return "Invalid email or password.";
+    }
+    if (code.includes("email-already-in-use")) return "An account with this email already exists. Try signing in.";
+    if (code.includes("weak-password")) return "Password must be at least 6 characters.";
+    if (code.includes("invalid-email")) return "Enter a valid email address.";
+    return err?.message || "Could not sign in right now.";
+  }
 
   $("#signin-form").onsubmit = async (e) => {
     if (!authEnabled) { e.preventDefault(); return; }
     e.preventDefault();
     const errEl = $("#signin-error");
-    const submitBtn = $("#signin-submit");
     errEl.hidden = true;
     submitBtn.disabled = true;
+    const enteredUser = userInput.value.trim();
+    const enteredPass = passInput.value;
     try {
-      const enteredUser = $("#modal-user").value.trim();
-      const res = await fetch("/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          username: enteredUser,
-          password: $("#modal-pass").value,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Invalid username or password.");
-      activeUser = enteredUser;
+      if (firebaseEnabled && enteredUser.includes("@")) {
+        const { getFirebaseClient, exchangeFirebaseSession } = await loadFb();
+        const fb = await getFirebaseClient();
+        if (!fb) throw new Error("Firebase is unavailable right now.");
+        const cred = isSignupMode
+          ? await fb.authMod.createUserWithEmailAndPassword(fb.auth, enteredUser, enteredPass)
+          : await fb.authMod.signInWithEmailAndPassword(fb.auth, enteredUser, enteredPass);
+        await exchangeFirebaseSession(cred.user);
+        activeUser = cred.user.email || enteredUser;
+      } else {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            username: enteredUser,
+            password: enteredPass,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Invalid username or password.");
+        activeUser = enteredUser;
+      }
       applyAuthUI();
       const target = pendingStudioUrl;
       pendingStudioUrl = null;
       signinModal.close();
       if (target) location.href = target;
     } catch (err) {
-      errEl.textContent = err.message;
+      errEl.textContent = err?.code ? friendlyFirebaseError(err) : err.message;
       errEl.hidden = false;
       submitBtn.disabled = false;
     }

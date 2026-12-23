@@ -1,3 +1,11 @@
+import {
+  getFirebaseClient,
+  fetchCloudChats,
+  saveCloudChat,
+  deleteCloudChat,
+  persistImageToStorage,
+} from "/firebase-client.js";
+
 const $ = (s) => document.querySelector(s);
 const input = $("textarea"),
   fileInput = $("#file-input"),
@@ -154,13 +162,14 @@ function loadChats() {
   }
 }
 
+let fbClient = null;
+let fbUid = null;
+
 function syncChatToCloud(chat) {
   if (!cloudEnabled || !chat?.id) return;
-  fetch("/api/chats", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat: { ...chat, updatedAt: Number(chat.updatedAt || Date.now()) } }),
-  }).catch(() => {});
+  if (fbClient && fbUid) {
+    saveCloudChat(fbClient, fbUid, { ...chat, updatedAt: Number(chat.updatedAt || Date.now()) }).catch(() => {});
+  }
 }
 
 function mergeChats(localList, remoteList) {
@@ -179,13 +188,11 @@ function mergeChats(localList, remoteList) {
 }
 
 async function loadCloudChats() {
-  if (!cloudEnabled) return;
+  if (!cloudEnabled || !fbClient || !fbUid) return;
   try {
-    const res = await fetch("/api/chats");
-    if (!res.ok) return;
-    const data = await res.json();
-    if (!data?.cloud || !Array.isArray(data.chats)) return;
-    const merged = mergeChats(chats, data.chats);
+    const remoteChats = await fetchCloudChats(fbClient, fbUid);
+    if (!Array.isArray(remoteChats)) return;
+    const merged = mergeChats(chats, remoteChats);
     const prevActiveId = current?.id;
     chats = merged;
     if (prevActiveId) current = chats.find((c) => c.id === prevActiveId) || current;
@@ -195,21 +202,15 @@ async function loadCloudChats() {
 }
 
 async function persistTurnImages(chat, turn) {
-  if (!cloudEnabled || !chat?.id || !Array.isArray(turn?.result?.media) || !turn.result.media.length) return;
+  if (!cloudEnabled || !fbClient || !fbUid || !chat?.id || !Array.isArray(turn?.result?.media) || !turn.result.media.length) return;
   let updated = false;
   for (const item of turn.result.media) {
     if (!item?.url || !item.url.startsWith("https://")) continue;
-    if (item.url.includes("storage.googleapis.com") && item.url.includes("stillroom/")) continue;
+    if (item.url.includes("firebasestorage.googleapis.com") || item.url.includes("storage.googleapis.com")) continue;
     try {
-      const res = await fetch("/api/persist-image", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatId: chat.id, url: item.url }),
-      });
-      if (!res.ok) continue;
-      const data = await res.json();
-      if (data?.persisted && data.url) {
-        item.url = data.url;
+      const persistedUrl = await persistImageToStorage(fbClient, fbUid, chat.id, item.url);
+      if (persistedUrl && persistedUrl !== item.url) {
+        item.url = persistedUrl;
         updated = true;
       }
     } catch {}
@@ -233,7 +234,24 @@ function save(target = current) {
   if (target?.id) syncChatToCloud(target);
 }
 
-loadCloudChats();
+if (cloudEnabled) {
+  getFirebaseClient().then((fb) => {
+    if (!fb) return;
+    fbClient = fb;
+    fb.authMod.onAuthStateChanged(fb.auth, (user) => {
+      fbUid = user?.uid || null;
+      if (fbUid) loadCloudChats();
+    });
+  }).catch(() => {});
+  const logoutForm = $("#logout-form");
+  if (logoutForm) {
+    logoutForm.addEventListener("submit", async () => {
+      if (fbClient?.auth) {
+        try { await fbClient.authMod.signOut(fbClient.auth); } catch {}
+      }
+    });
+  }
+}
 
 $("#mode").textContent = dryRun ? "Dry run · no credits" : agentMode ? "Live · Agent" : live ? "Live · fal" : "Offline samples";
 $("#mode").classList.toggle("live", live);
@@ -572,8 +590,8 @@ function deleteChat(target) {
   chats = chats.filter((c) => c !== target);
   if (current === target) current = null;
   save(null);
-  if (cloudEnabled && target?.id) {
-    fetch("/api/chats/" + encodeURIComponent(target.id), { method: "DELETE" }).catch(() => {});
+  if (cloudEnabled && fbClient && fbUid && target?.id) {
+    deleteCloudChat(fbClient, fbUid, target.id).catch(() => {});
   }
   render();
 }

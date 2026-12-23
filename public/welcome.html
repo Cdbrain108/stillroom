@@ -148,18 +148,22 @@
   </form>
  </div>
  <form method="post" action="/login" id="signin-form">
-  <small>Reviewer workspace</small>
+  <small id="signin-kicker">Stillroom account</small>
   <h3 id="signin-title">Welcome <i>in.</i></h3>
-  <p>Sign in with your reviewer credentials to enter the studio.</p>
+  <p id="signin-desc">Sign in with your email and password to enter the studio.</p>
   <p class="local-note" id="signin-local-note" hidden>
-   Local preview mode — sign-in activates when <code>APP_USERNAME</code> and <code>APP_PASSWORD</code> are set in <code>.env</code>. <a href="/studio">Open studio directly →</a>
+   Local preview mode — sign-in activates when Firebase or <code>APP_USERNAME</code>/<code>APP_PASSWORD</code> are set in <code>.env</code>. <a href="/studio">Open studio directly →</a>
   </p>
   <p class="error" id="signin-error" hidden></p>
-  <label for="modal-user">Username</label>
-  <input id="modal-user" name="username" autocomplete="username" placeholder="reviewer" required>
+  <label for="modal-user" id="modal-user-label">Email</label>
+  <input id="modal-user" name="username" autocomplete="username" placeholder="you@example.com" required>
   <label for="modal-pass">Password</label>
   <input id="modal-pass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
   <button class="cta" id="signin-submit" type="submit">Enter Stillroom <span>↗</span></button>
+  <p class="local-note" id="signin-switch-wrap" hidden>
+   <span id="signin-switch-prompt">New to Stillroom?</span>
+   <button type="button" id="signin-switch" class="signout-btn" style="display:inline;padding:0;margin:0;border:0;text-decoration:underline;width:auto">Create account</button>
+  </p>
  </form>
 </dialog>
 
