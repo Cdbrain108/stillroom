@@ -332,10 +332,12 @@ function ensureCreateModelSelected() {
   }
 }
 
+let filePickerOpen = false;
 function setAttachMenuOpen(open) {
   attachMenu.hidden = !open;
   attachToggle.setAttribute("aria-expanded", String(open));
   attachToggle.classList.toggle("open", open);
+  syncComposer();
 }
 
 attachToggle.onclick = (e) => {
@@ -360,20 +362,42 @@ document.addEventListener("keydown", (e) => {
 });
 
 uploadBtn.onclick = () => {
+  filePickerOpen = true;
   setAttachMenuOpen(false);
   fileInput.click();
 };
 
+window.addEventListener("focus", () => {
+  if (filePickerOpen) {
+    setTimeout(() => {
+      filePickerOpen = false;
+      syncComposer();
+    }, 300);
+  }
+});
+
 fileInput.onchange = () => {
+  filePickerOpen = false;
   const file = fileInput.files?.[0];
   fileInput.value = "";
-  if (!file) return;
-  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+  if (!file) {
+    syncComposer();
+    return;
+  }
+  const type = file.type || ({
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+  }[file.name.split(".").pop()?.toLowerCase()] || "");
+  if (!["image/png", "image/jpeg", "image/webp"].includes(type)) {
     $("#note").textContent = "Choose a PNG, JPEG, or WebP image file.";
+    syncComposer();
     return;
   }
   if (file.size > 5 * 1024 * 1024) {
     $("#note").textContent = "Image must be 5 MB or smaller.";
+    syncComposer();
     return;
   }
   attachLocalFile(file);
@@ -452,6 +476,7 @@ function syncComposer() {
   const last = current?.turns.at(-1);
   const compact = Boolean(last && !last.job && !last.failure && !last.result?.pending &&
     !input.value && !pendingFile && !editSourceUrl && urlWrap.hidden &&
+    attachMenu.hidden && !filePickerOpen &&
     !composer.contains(document.activeElement));
   if (compact === composer.classList.contains("compact")) return;
   const main = $("main");
@@ -1196,9 +1221,15 @@ composer.onsubmit = async (e) => {
     $("#send").disabled = true;
     $("#note").textContent = `Uploading ${fileToUpload.name}…`;
     try {
+      const uploadType = fileToUpload.type || ({
+        png: "image/png",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        webp: "image/webp",
+      }[fileToUpload.name.split(".").pop()?.toLowerCase()] || "");
       const res = await fetch("/api/upload", {
         method: "POST",
-        headers: { "Content-Type": fileToUpload.type },
+        headers: { "Content-Type": uploadType },
         body: fileToUpload,
       });
       if (res.status === 401) {
