@@ -276,6 +276,7 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
 
     if (pathname === "/login") {
       if (req.method === "GET") {
+        if (firebaseStore.enabled) return redirect("/?signin=1");
         if (auth.enabled && auth.isAuthenticated(req)) return redirect("/");
         try {
           const rawHtml = await readFile(

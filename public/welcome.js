@@ -654,7 +654,13 @@ if (signinModal) {
     } catch { /* Keep default form state if check fails. */ }
     applyAuthUI();
   }
-  syncAuthStatus();
+  syncAuthStatus().then(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("signin") === "1" && !activeUser && authEnabled) {
+      history.replaceState(null, "", location.pathname);
+      openSignin("/studio");
+    }
+  });
 
   const signoutForm = $("#signout-form");
   if (signoutForm) {
