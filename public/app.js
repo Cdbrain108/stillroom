@@ -78,7 +78,7 @@ if (modeRes.status === 401) {
   location.href = "/login";
   throw new Error("Redirecting to sign in.");
 }
-const { live, engine, authEnabled, username, models = [] } = await modeRes.json();
+const { live, engine, authEnabled, cloudEnabled = false, username, models = [] } = await modeRes.json();
 
 const modelMap = new Map(models.map((m) => [m.id, m]));
 const createGroup = el(modelSelect, "optgroup");
@@ -115,7 +115,9 @@ const agentMode = engine === "agent" || dryRun;
 const connected = live || dryRun;
 const mediaSrc = url => dryRun && url === "https://preview.invalid/sun.png" ? "/sun.png" : url;
 $("#review-choice").hidden = !agentMode;
-const storage = agentMode ? "stillroom-"+engine+"-v2" : live ? "stillroom-live-v2" : "stillroom-samples-v2";
+const userStorageSuffix = username ? "-" + String(username).replace(/[^a-zA-Z0-9._-]/g, "_") : "";
+const storage = (agentMode ? "stillroom-"+engine+"-v2" : live ? "stillroom-live-v2" : "stillroom-samples-v2") + userStorageSuffix;
+const MAX_CHATS = 50;
 let chats = loadChats(),
   current = null,
   editSourceUrl = "",
@@ -123,22 +125,115 @@ let chats = loadChats(),
   pendingPreviewUrl = "";
 const running = new Set();
 
+function ensureChatIds(list) {
+  let changed = false;
+  for (const c of list) {
+    if (!c || typeof c !== "object") continue;
+    if (!c.id) {
+      c.id = crypto.randomUUID();
+      changed = true;
+    }
+    if (!c.updatedAt) {
+      c.updatedAt = Date.now();
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function loadChats() {
   try {
     const parsed = JSON.parse(localStorage.getItem(storage) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    const list = Array.isArray(parsed) ? parsed : [];
+    if (ensureChatIds(list)) {
+      try { localStorage.setItem(storage, JSON.stringify(list)); } catch {}
+    }
+    return list;
   } catch {
     return [];
   }
 }
 
-function save() {
+function syncChatToCloud(chat) {
+  if (!cloudEnabled || !chat?.id) return;
+  fetch("/api/chats", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat: { ...chat, updatedAt: Number(chat.updatedAt || Date.now()) } }),
+  }).catch(() => {});
+}
+
+function mergeChats(localList, remoteList) {
+  const byId = new Map();
+  for (const c of localList) if (c?.id) byId.set(c.id, c);
+  for (const r of remoteList) {
+    if (!r?.id) continue;
+    const prev = byId.get(r.id);
+    if (!prev || Number(r.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+      byId.set(r.id, r);
+    }
+  }
+  return [...byId.values()]
+    .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0))
+    .slice(0, MAX_CHATS);
+}
+
+async function loadCloudChats() {
+  if (!cloudEnabled) return;
   try {
-    localStorage.setItem(storage, JSON.stringify(chats));
+    const res = await fetch("/api/chats");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data?.cloud || !Array.isArray(data.chats)) return;
+    const merged = mergeChats(chats, data.chats);
+    const prevActiveId = current?.id;
+    chats = merged;
+    if (prevActiveId) current = chats.find((c) => c.id === prevActiveId) || current;
+    try { localStorage.setItem(storage, JSON.stringify(chats)); } catch {}
+    render();
+  } catch {}
+}
+
+async function persistTurnImages(chat, turn) {
+  if (!cloudEnabled || !chat?.id || !Array.isArray(turn?.result?.media) || !turn.result.media.length) return;
+  let updated = false;
+  for (const item of turn.result.media) {
+    if (!item?.url || !item.url.startsWith("https://")) continue;
+    if (item.url.includes("storage.googleapis.com") && item.url.includes("stillroom/")) continue;
+    try {
+      const res = await fetch("/api/persist-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId: chat.id, url: item.url }),
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data?.persisted && data.url) {
+        item.url = data.url;
+        updated = true;
+      }
+    } catch {}
+  }
+  if (updated) {
+    chat.updatedAt = Date.now();
+    save(chat);
+  }
+}
+
+function save(target = current) {
+  if (target) {
+    if (!target.id) target.id = crypto.randomUUID();
+    target.updatedAt = Date.now();
+  }
+  try {
+    localStorage.setItem(storage, JSON.stringify(chats.slice(0, MAX_CHATS)));
   } catch {
     $("#note").textContent = "Browser storage is full. Keep this tab open.";
   }
+  if (target?.id) syncChatToCloud(target);
 }
+
+loadCloudChats();
 
 $("#mode").textContent = dryRun ? "Dry run · no credits" : agentMode ? "Live · Agent" : live ? "Live · fal" : "Offline samples";
 $("#mode").classList.toggle("live", live);
@@ -476,7 +571,10 @@ function openChat(chat = null) {
 function deleteChat(target) {
   chats = chats.filter((c) => c !== target);
   if (current === target) current = null;
-  save();
+  save(null);
+  if (cloudEnabled && target?.id) {
+    fetch("/api/chats/" + encodeURIComponent(target.id), { method: "DELETE" }).catch(() => {});
+  }
   render();
 }
 
@@ -1007,6 +1105,7 @@ async function drive(chat, t) {
     render();
     if (!t.job && !t.failure && (t.result?.media?.length || t.result?.sample !== undefined)) {
       revealLatestResult(chat,t);
+      if (t.result?.media?.length) persistTurnImages(chat, t);
     } else if (bottom) main.scrollTop = main.scrollHeight;
   }
 
@@ -1101,7 +1200,7 @@ composer.onsubmit = async (e) => {
       dryRun ? "Simulated upload · Preset only" : "Live requests use fal credits.";
   }
 
-  current ??= { name: prompt.slice(0, 55), turns: [] };
+  current ??= { id: crypto.randomUUID(), name: prompt.slice(0, 55), turns: [], createdAt: Date.now(), updatedAt: Date.now() };
   $("#search").value = "";
   chats = [current, ...chats.filter((c) => c !== current)];
 

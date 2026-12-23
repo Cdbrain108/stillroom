@@ -99,6 +99,11 @@ async function readBody(req, limit = 64000) {
   return raw;
 }
 
+async function readJson(req, limit = 512000) {
+  const raw = await readBody(req, limit);
+  return JSON.parse(raw || "{}");
+}
+
 async function readBinaryBody(req, limit = MAX_UPLOAD_BYTES) {
   const chunks = [];
   let total = 0;
@@ -178,7 +183,8 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
 
   async function resolveUser(req) {
     if (auth.enabled && auth.isAuthenticated(req)) {
-      return { uid: auth.username || "reviewer", name: auth.username || "reviewer", isFirebase: false };
+      const safeName = (auth.username || "reviewer").replace(/[^a-zA-Z0-9._-]/g, "_");
+      return { uid: `reviewer_${safeName}`, name: auth.username || "reviewer", isFirebase: false };
     }
     if (firebaseStore.enabled) {
       const authHeader = String(req.headers.authorization || "");
@@ -348,47 +354,68 @@ export function createAppServer({ env = process.env, falClient, dryRun = false }
     }
 
     if (req.method === "GET" && pathname === "/api/chats") {
-      if (!firebaseStore.enabled || !currentUser?.isFirebase) {
+      if (!firebaseStore.enabled || !currentUser?.uid) {
         return send(200, { chats: [], cloud: false });
       }
-      const chats = await firebaseStore.listChats(currentUser.uid);
-      return send(200, { chats, cloud: true });
+      try {
+        const chats = await firebaseStore.listChats(currentUser.uid);
+        return send(200, { chats, cloud: true });
+      } catch (err) {
+        console.warn("Firestore listChats failed:", err?.message);
+        return send(200, { chats: [], cloud: false });
+      }
     }
 
     if (req.method === "POST" && pathname === "/api/chats") {
-      if (!firebaseStore.enabled || !currentUser?.isFirebase) {
+      if (!firebaseStore.enabled || !currentUser?.uid) {
         return send(200, { ok: true, cloud: false });
       }
-      const body = await readJson(req);
-      if (!body?.chat?.id) return send(400, { message: "Missing chat.id" });
-      await firebaseStore.saveChat(currentUser.uid, body.chat);
-      return send(200, { ok: true, cloud: true });
+      try {
+        const body = await readJson(req, 1024000);
+        if (!body?.chat?.id) return send(400, { message: "Missing chat.id" });
+        await firebaseStore.saveChat(currentUser.uid, body.chat);
+        return send(200, { ok: true, cloud: true });
+      } catch (err) {
+        console.warn("Firestore saveChat failed:", err?.message);
+        return send(200, { ok: false, cloud: false });
+      }
     }
 
     if (req.method === "DELETE" && pathname.startsWith("/api/chats/")) {
       const chatId = decodeURIComponent(pathname.slice("/api/chats/".length));
-      if (!firebaseStore.enabled || !currentUser?.isFirebase) {
+      if (!firebaseStore.enabled || !currentUser?.uid) {
         return send(200, { ok: true, cloud: false });
       }
-      await firebaseStore.deleteChat(currentUser.uid, chatId);
-      return send(200, { ok: true, cloud: true });
+      try {
+        await firebaseStore.deleteChat(currentUser.uid, chatId);
+        return send(200, { ok: true, cloud: true });
+      } catch (err) {
+        console.warn("Firestore deleteChat failed:", err?.message);
+        return send(200, { ok: false, cloud: false });
+      }
     }
 
     if (req.method === "POST" && pathname === "/api/persist-image") {
-      const body = await readJson(req);
-      if (!firebaseStore.enabled || !currentUser?.isFirebase || !body?.chatId || !body?.url) {
-        return send(200, { url: body?.url || null, persisted: false });
+      try {
+        const body = await readJson(req, 32000);
+        if (!firebaseStore.enabled || !currentUser?.uid || !body?.chatId || !body?.url) {
+          return send(200, { url: body?.url || null, persisted: false });
+        }
+        const persistedUrl = await firebaseStore.persistImage(currentUser.uid, body.chatId, body.url);
+        return send(200, { url: persistedUrl, persisted: persistedUrl !== body.url });
+      } catch (err) {
+        console.warn("Storage persistImage failed:", err?.message);
+        return send(200, { url: null, persisted: false });
       }
-      const persistedUrl = await firebaseStore.persistImage(currentUser.uid, body.chatId, body.url);
-      return send(200, { url: persistedUrl, persisted: persistedUrl !== body.url });
     }
 
     if (req.method === "GET" && pathname === "/mode") {
       return send(200, {
         live: Boolean(client) && !dryRun,
         engine: !client ? "sample" : dryRun ? "dry-run" : useAgent ? "agent" : "queue",
-        authEnabled: auth.enabled,
-        username: auth.enabled ? auth.username : null,
+        authEnabled: anyAuthEnabled,
+        cloudEnabled: firebaseStore.enabled,
+        username: currentUser ? currentUser.name : null,
         models: PUBLIC_MODELS,
       });
     }
