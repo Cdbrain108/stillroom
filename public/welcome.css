@@ -476,7 +476,10 @@ body:has(dialog[open]) { overflow: hidden; }
 .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 18px; border-radius: 40px; border: 1px solid rgba(255,255,255,.22); background: #faf6ed; color: #071f20; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: transform .15s ease, background .15s ease; }
 .google-btn:hover { background: #ffffff; transform: translateY(-1px); }
 .google-btn[disabled] { opacity: .6; cursor: not-allowed; transform: none; }
-#signin-switch-wrap { margin: 14px 0 0; background: transparent; border: 0; padding: 0; text-align: center; color: #cfe0db; }
+#signin-switch-wrap { margin: 16px 0 0; background: transparent; border: 0; padding: 0; text-align: center; color: #cfe0db; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+#signin-switch-wrap[hidden] { display: none; }
+.auth-switch-link { background: transparent; border: 0; padding: 2px 4px; color: #ff9c75; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.auth-switch-link:hover { color: #ffc1a6; }
 .local-note { max-width: 410px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,148,93,.4); background: rgba(255,100,62,.14); color: #ffe4d6; font-size: 13px; line-height: 1.45; }
 .local-note a { color: #ffb490; text-decoration: underline; font-weight: 600; }
 .error { background: #762411; padding: 10px 12px; border-radius: 10px; margin: 0 0 14px; font-size: 14px; color: #fff; }

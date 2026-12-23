@@ -579,10 +579,10 @@ if (signinModal) {
 
   function applyAuthModeUI() {
     if (firebaseEnabled) {
-      userLabel.textContent = "Email";
-      userInput.type = "email";
-      userInput.placeholder = "you@example.com";
-      userInput.autocomplete = "email";
+      userLabel.textContent = isSignupMode ? "Email" : "Email or username";
+      userInput.type = isSignupMode ? "email" : "text";
+      userInput.placeholder = isSignupMode ? "you@example.com" : "you@example.com";
+      userInput.autocomplete = isSignupMode ? "email" : "username";
       if (switchWrap) switchWrap.hidden = false;
       if (googleWrap) googleWrap.hidden = false;
       if (isSignupMode) {
@@ -749,7 +749,8 @@ if (signinModal) {
     const enteredUser = userInput.value.trim();
     const enteredPass = passInput.value;
     try {
-      if (firebaseEnabled && enteredUser.includes("@")) {
+      const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredUser);
+      if (firebaseEnabled && (isSignupMode || looksLikeEmail)) {
         const { getFirebaseClient, exchangeFirebaseSession } = await loadFb();
         const fb = await getFirebaseClient();
         if (!fb) throw new Error("Firebase is unavailable right now.");
