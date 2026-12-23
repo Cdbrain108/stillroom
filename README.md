@@ -1,151 +1,96 @@
-# Stillroom · AI Image Studio
+# Stillroom
 
-> **Live:** https://stillroom-nmdn.onrender.com  
-> **Firebase project:** `samvaad-ai-db3a1`  
-> **Node:** 22.22+ | **npm:** 10+ | **License:** MIT
+Stillroom is a chat-based image studio built with the fal Agent SDK for the GoStudio.ai Product Engineering assignment. Generate a product photo, select the version you like and change one detail at a time.
 
-Stillroom is a conversational AI image studio — describe a scene or upload a photo, then iterate with **Edit this**. Supports 6 curated models (4 generation, 2 editing) via fal.ai, with Firebase Auth, Firestore, and Storage for per-user chat history and permanent image persistence.
+[Open the live studio](https://stillroom-nmdn.onrender.com/) · [Watch the 3-minute demo](https://raw.githubusercontent.com/Cdbrain108/stillroom/main/docs/Stillroom-Demo.mp4) · [One-page write-up](Stillroom-Writeup.pdf) · [V2 product plan](README-V2.md) · [Local setup](#run-locally)
 
----
+## Version 1 · Create, edit and compare
 
-## ✨ Features
+Imagine a ceramics shop owner with three photos of a mug. They like the handle in the second photo and want to try a different background. **Edit this** attaches that exact image to the next message. Both versions stay in the thread for comparison.
 
-- **Landing page** — Hero slideshow, interactive mug walkthrough, 6-model gallery, sample prompt cards.
-- **Studio** — Searchable chat history, aspect-ratio controls, animated waiting frame, elapsed timer, cancel, download, **Edit this** workflow.
-- **6 Models** — `fal-ai/flux/schnell` (Auto create), `fal-ai/flux/dev`, `google/nano-banana-2.1`, `openai/gpt-image-2`, plus `google/nano-banana-2.1/edit` and `openai/gpt-image-2/edit` (Auto edit).
-- **Agent mode** — Optional fal Agent SDK for clarification dialogs, plan review, and structured briefs before queue submission.
-- **Firebase integration** — Google Sign-In + Email/Password, per-user Firestore chats (`users/{uid}/chats/{chatId}`), Firebase Storage for generated images (survives fal CDN expiry).
-- **Offline tests** — 23 contract tests (`npm test`) mocking `@fal-ai/client` transport, validation, auth, and queue lifecycle.
+- **Start with a brief or photo.** Describe a scene, upload a PNG, JPEG or WebP up to 5 MB, or paste a public HTTPS image URL.
+- **Review the direction.** The fal Agent SDK handles the conversation and clarification. Enable **Review the plan before generating** to revise the proposed prompt before image submission.
+- **Follow the job.** Use Auto or select a model and aspect ratio. Watch progress, request cancellation or resume polling after a refresh once the browser has saved a job ID.
+- **Keep working.** Reopen chats, edit an earlier result and download a favourite. Firebase accounts sync chat records to Firestore. Image links can expire, so download important results.
 
----
+## Version 2 · Priorities
 
-## 🚀 Quick Start (Local)
+| Order | Next capability | Why it matters |
+| --- | --- | --- |
+| 1 | [Video from an approved still](README-V2.md#1-video-from-an-approved-still) | Review a script and timed storyboard, then animate only the shots worth paying for. |
+| 2 | Cost previews and spending caps | See the price per image, video rate per minute and estimated total before approval. |
+| 3 | Reliable media storage | Keep uploaded photos, generated images and video clips available across devices. |
+| 4 | Saved skills | Save your own instructions or adapt a template to repeat a catalogue look. |
+| 5 | Region and timestamp edits | Change a reflection or one shot while keeping the rest of the work. |
 
-```bash
-# 1. Clone & install
+V1 uses the six image endpoints available for this assignment. Video needs separate model access. The [roadmap](README-V2.md) explains how to test the video workflow before spending credits on motion.
+
+## See the result
+
+[![Original mug against beige and the edited version against sage green](docs/mug-comparison.jpg)](https://raw.githubusercontent.com/Cdbrain108/stillroom/main/docs/Stillroom-Demo.mp4)
+
+The demo uses the deployed app and AI narration. At **0:52** the agent asks about style. At **1:18** I revise the prompt, then at **2:05** I select the result for editing. The comparison starts at **2:40**. [Read the transcript](docs/Transcript.md) or [download subtitles](docs/Stillroom.srt).
+
+## Try the live app
+
+1. Open [Stillroom](https://stillroom-nmdn.onrender.com/), select **Sign in** and use the credentials provided privately with the submission. Enter the supplied email and password, select **Enter Stillroom**, then open the studio. The first request may take a moment while the service starts.
+2. Choose **Auto** and enable prompt review. Try “A square product photo of an ivory mug with a cobalt blue handle on pale oak, beige backdrop, soft light from the left.”
+3. Review the proposed prompt and select **Approve and generate**. Live requests consume fal credits.
+4. Choose **Edit this** on the image and ask “Change only the background to sage green. Keep the handle, angle and lighting.” Compare the two results and download the one you prefer.
+
+## Run locally
+
+Use Node.js 22.22 or newer and npm.
+
+```sh
 git clone https://github.com/Cdbrain108/stillroom.git
 cd stillroom
 npm ci
-
-# 2. Configure .env (see .env.example)
-#    Required for live mode: FAL_KEY, FIREBASE_*, SESSION_SECRET
-#    Optional for reviewer auth: APP_USERNAME, APP_PASSWORD
-
-# 3. Run tests (no credits used)
 npm test
-
-# 4. Start locally
-npm start          # http://127.0.0.1:3000  (Auth ON if APP_* set)
-npm run dry-run    # Offline simulation, no key needed
+npm run dry-run
 ```
 
----
+Open [the offline rehearsal](http://127.0.0.1:3018/studio). It simulates the agent and queue with a preset image. No fal key or Firebase account is needed. Stop with Ctrl+C.
 
-## 🔧 Environment Variables
+For live generation, copy [.env.example](.env.example) to `.env`, supply your own `FAL_KEY` and run `npm start`. Open [localhost](http://127.0.0.1:3000). Without a key the standard server uses samples. Never commit `.env` or include credentials in a recording.
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `FAL_KEY` | Live only | fal.ai API key (server-only, never exposed to client) |
-| `FIREBASE_PROJECT_ID` | Yes | `samvaad-ai-db3a1` |
-| `FIREBASE_API_KEY` | Yes | Web API key from Firebase Console |
-| `FIREBASE_AUTH_DOMAIN` | Yes | `samvaad-ai-db3a1.firebaseapp.com` |
-| `FIREBASE_STORAGE_BUCKET` | Yes | `samvaad-ai-db3a1.firebasestorage.app` |
-| `FIREBASE_APP_ID` | Yes | `1:293750023914:web:753705201ae0bfd07e9993` |
-| `FIREBASE_SERVICE_ACCOUNT_JSON` | Live only | Service account JSON (single-line) for Admin SDK |
-| `SESSION_SECRET` | Live only | 32+ char random string for HMAC session cookies |
-| `APP_USERNAME` / `APP_PASSWORD` | Optional | Reviewer credentials (local preview auth) |
-| `STILLROOM_ENGINE` | Optional | `agent` (default) or `queue` |
-| `HOST` / `PORT` | Optional | Defaults: `127.0.0.1` / `3000` (auto `0.0.0.0` on Render) |
+### Configuration
 
----
+| Variable | When to set it |
+| --- | --- |
+| `FAL_KEY` | Required for live generation. Used only by the Node server. |
+| `STILLROOM_ENGINE` | Keep `agent` for the full experience. The optional `queue` mode skips agent planning. |
+| `APP_USERNAME`, `APP_PASSWORD` | Set both for the built-in reviewer login. Required for a live non-loopback host. Use a non-email ID because email addresses go to Firebase when enabled. |
+| `SESSION_SECRET` | Use a long random value to keep reviewer sessions valid across restarts. |
+| `HOST`, `PORT` | Default to `127.0.0.1` and `3000`. Use `0.0.0.0` and the assigned port on Render. |
+| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` | Optional as a group. Use the web app configuration for one Firebase project to enable Google and email sign-in and chat sync. |
+| `FIREBASE_STORAGE_BUCKET` | Use the exact provisioned bucket name without `gs://`. The fallback is `<project-id>.firebasestorage.app`. |
 
-## 🏗️ Architecture
+### Deployment
 
-```
-┌─────────────┐     ┌──────────────┐     ┌─────────────┐
-│   Browser   │────▶│  Node Server │────▶│   fal.ai    │
-│  (Studio)   │     │  (server.js) │     │  (queue)    │
-└─────────────┘     └──────┬───────┘     └─────────────┘
-                           │
-              ┌────────────┼────────────┐
-              ▼            ▼            ▼
-        ┌──────────┐ ┌──────────┐ ┌──────────┐
-        │Firebase  │ │ Firestore│ │ Storage  │
-        │  Auth    │ │  Chats   │ │  Images  │
-        └──────────┘ └──────────┘ └──────────┘
-```
+Use [render.yaml](render.yaml) or configure a Node web service with `npm ci`, `npm start` and health path `/health`. Add the optional Firebase variables manually. Enable the desired Firebase sign-in providers, authorize the Render domain and create the Firestore database. Verify the target project before deploying [Firestore rules](firestore.rules) or [Storage rules](storage.rules). Review existing rules first if the project is shared.
 
-- **Server** (`server.js`): Validates uploads (magic bytes), reviewer sessions, model allowlist, queues fal requests, persists images to Firebase Storage.
-- **Client** (`public/app.js`): Stores chats locally, syncs to Firestore when signed in, renders results with action buttons.
-- **Auth**: Firebase Auth (Google + Email/Password) → exchanges ID token for HttpOnly `__session` cookie → server verifies via Admin SDK.
+Restrict registration or add spending controls before wider distribution. Signed-in users can consume the server’s fal credits.
 
----
+## How a request works
 
-## 📦 Deploy to Render (Free Tier)
+1. [The browser](public/app.js) sends the brief and optional reference to [the Node server](server.js). The server checks the session, request origin and input.
+2. [The agent adapter](creative-agent.js) handles questions and prepares a written brief. The application handles prompt approval. Agent media actions are blocked so the server controls which image endpoint runs.
+3. [The queue adapter](agent.js) validates the selected model, submits the job and checks its status. The browser records the job ID for recovery.
 
-1. Push to GitHub → connect repo in **Render → New → Web Service**.
-2. Build: `npm ci` | Start: `npm start` | Instance: Free.
-3. Add all **Environment Variables** above in Render dashboard.
-4. Deploy → get `https://your-app.onrender.com`.
-5. Add that domain to **Firebase Console → Auth → Settings → Authorized domains**.
+| Operation | Auto | Other choices |
+| --- | --- | --- |
+| Create | `fal-ai/flux/schnell` | `fal-ai/flux/dev`, `google/nano-banana-2.1`, `openai/gpt-image-2` |
+| Edit | `google/nano-banana-2.1/edit` | `openai/gpt-image-2/edit` |
 
----
+### What gets saved
 
-## 🧪 Test Modes
+The built-in reviewer login uses browser history. For Google and Firebase email accounts, [the Firebase client](public/firebase-client.js) also writes chat records to `stillroomUsers/{uid}/chats/{chatId}`. The server verifies Firebase ID tokens through Identity Toolkit. No service-account JSON is required.
 
-| Mode | Command | Credits | Behavior |
-|------|---------|---------|----------|
-| **Offline samples** | `npm start` (no `FAL_KEY`) | ❌ | 3 local preset images, no upload/generation |
-| **Dry run** | `npm run dry-run` | ❌ | Full SDK simulation, in-memory transport |
-| **Live · Agent** | `npm start` + `FAL_KEY` + `STILLROOM_ENGINE=agent` | ✅ | Agent clarifications, plan review, queue |
-| **Live · Queue** | `npm start` + `FAL_KEY` + `STILLROOM_ENGINE=queue` | ✅ | Direct endpoint validation, no Agent |
+A chat record can contain a working image URL even when the file has never been backed up. The browser attempts to copy generated images to `stillroom/{uid}/chats/{chatId}/` in Firebase Storage. If that fails, the original URL remains. **Treat downloads as your durable copy in V1.** Reference uploads use fal storage.
 
----
+### Verification
 
-## 📁 Project Structure
+The recorded run completed one creation and one edit. Both results were saved as fal links in Firestore. The separate Firebase Storage upload check failed, so verified backups remain on the V2 roadmap.
 
-```
-stillroom/
-├── public/                 # Static assets served by server
-│   ├── app.js             # Studio SPA
-│   ├── welcome.html/.js/.css  # Landing page
-│   ├── index.html         # Studio entry (protected)
-│   ├── firebase-client.js # Firebase Auth SDK wrapper
-│   └── *.css, *.html, *.png, *.svg
-├── server.js              # Node HTTP server + API routes
-├── agent.js               # Direct fal queue adapter
-├── creative-agent.js      # fal Agent SDK adapter
-├── firebase-store.js      # Admin SDK: Auth verify, Firestore, Storage
-├── auth.js                # HMAC session cookie auth
-├── firestore.rules        # Per-user chat isolation
-├── storage.rules          # Per-user image isolation
-├── firebase.json          # Firestore/Storage rules config
-├── render.yaml            # Render.com deployment config
-├── package.json
-├── .env.example           # Template (no secrets)
-└── *.test.js              # 23 offline contract tests
-```
-
----
-
-## 🔐 Security Notes
-
-- `FAL_KEY` and `FIREBASE_SERVICE_ACCOUNT_JSON` **never leave the server**.
-- Uploads validated by **magic bytes** (PNG/JPEG/WebP ≤ 5 MB).
-- HTTPS references must be public `https://` URLs (no localhost, no credentials).
-- CSP, `Referrer-Policy: same-origin`, `HttpOnly` session cookies.
-- Firestore/Storage rules enforce `request.auth.uid == uid` on all reads/writes.
-
----
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE) if present.
-
----
-
-## 🙏 Acknowledgements
-
-- [fal.ai](https://fal.ai) for the inference platform and `@fal-ai/client`.
-- [Firebase](https://firebase.google.com) for Auth, Firestore, and Storage.
-- [Render](https://render.com) for free Node.js hosting.
+`npm test` runs offline tests covering model restrictions, payloads, login, approval, queue handling and recovery. Live provider responses and Firebase writes require separate checks. For a storage check, reopen a completed chat in a fresh browser profile, confirm the matching file exists in Storage and verify that the saved result loads from that file.

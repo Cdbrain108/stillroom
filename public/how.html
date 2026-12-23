@@ -55,14 +55,14 @@
         <div class="pipe-step">
           <div class="pipe-num">04 / ITERATE</div>
           <h3>Edit &amp; Persist</h3>
-          <p>Rendered images include <strong>Edit this</strong> (switches automatically to an edit model) and persist locally across refreshes.</p>
+          <p><strong>Edit this</strong> attaches an earlier result. History saves image links, which can expire. Download important files.</p>
         </div>
       </div>
 
       <div class="section-label">Key Engineering Decisions</div>
       <div class="grid-3">
         <article class="info-card">
-          <span class="badge cyan">Zero Double-Billing</span>
+          <span class="badge cyan">Job recovery</span>
           <h3>Refresh-Safe Polling</h3>
           <p>
             Instead of blocking on a single HTTP request, Stillroom persists
